@@ -100,24 +100,13 @@ h6,
 }
 
 .hero {
-  padding: 64px 0 28px;
-}
-
-.hero h1 {
-  margin: 0;
-  font-size: clamp(72px, 14vw, 132px);
-  line-height: 0.78;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  padding: 28px 0 28px;
 }
 
 .hero-copy {
   display: grid;
   grid-template-columns: 1.3fr 0.7fr;
   gap: 40px;
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
 }
 
 .hero-copy p {
@@ -140,7 +129,7 @@ h6,
   font-synthesis: none;
   letter-spacing: 0.01em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: #581111;
   line-height: 0.85;
 }
 

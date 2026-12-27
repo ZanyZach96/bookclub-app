@@ -12,7 +12,6 @@ export default function HomePage() {
       <SiteHeader />
       <main className="shell">
         <section className="hero">
-          <h1 className="display">BOOKCLUB®</h1>
           <div className="hero-copy">
             <p>
               A members-only community for investors who want complete control over
