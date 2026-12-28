@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     return json({ error: "Enter the admin password." }, 400);
   }
 
-  if (!verifyAdminPassword(body.password ?? "")) {
+  if (!verifyAdminPassword((body.password ?? "").trim())) {
     return json({ error: "Incorrect password." }, 401);
   }
 

@@ -45,7 +45,7 @@ export function adminPasswordConfigured(): boolean {
 export function verifyAdminPassword(candidate: string): boolean {
   const expected = getAdminPassword();
   if (!expected) return false;
-  return safeEqual(candidate, expected);
+  return safeEqual(candidate.trim(), expected);
 }
 
 async function sign(payload: string): Promise<string> {
