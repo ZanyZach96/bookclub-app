@@ -2,6 +2,8 @@ import { markSetupComplete } from "@/lib/fulfillment";
 import { getStripe } from "@/lib/stripe";
 import { isPreviewMode } from "@/lib/mode";
 
+export const runtime = "nodejs";
+
 export async function POST(request: Request) {
   if (isPreviewMode()) {
     return new Response("Stripe is not configured", { status: 503 });

@@ -74,9 +74,11 @@ function formatTime(value: string | null) {
 export function MembersApp({
   initialSession,
   initialData,
+  storageWarning,
 }: {
   initialSession: SessionState;
   initialData: MembersResponse | null;
+  storageWarning?: string | null;
 }) {
   const [session, setSession] = useState<SessionState>(initialSession);
   const [password, setPassword] = useState("");
@@ -221,6 +223,7 @@ export function MembersApp({
         <strong>{session.label}</strong>
         {session.detail}
       </div>
+      {storageWarning ? <p className="banner">{storageWarning}</p> : null}
       <AdminNav current="members" />
       <div className="admin-head">
         <div>

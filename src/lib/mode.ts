@@ -22,7 +22,11 @@ export function isPreviewMode(): boolean {
 }
 
 export function isPublished(): boolean {
-  return (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
+  return (
+    (process.env.CURSOR_APP_ID?.trim() ?? "") !== "" ||
+    (process.env.VERCEL?.trim() ?? "") !== "" ||
+    process.env.NODE_ENV === "production"
+  );
 }
 
 export function modeLabel(mode: AppMode = getAppMode()): string {

@@ -14,10 +14,15 @@ If `STRIPE_SECRET_KEY` is not set, the app runs in Sandbox Preview Mode so the f
 
 ## Environment
 
+Copy `.env.example` and set:
+
+- `POSTGRES_URL` or `DATABASE_URL` — hosted Postgres on Vercel
+- `ADMIN_PASSWORD` — required to unlock `/admin`
+- `SESSION_SECRET` — optional; signs the admin session cookie
+- `NEXT_PUBLIC_APP_URL` — optional public site URL for Stripe redirects
 - `STRIPE_SECRET_KEY` — optional at launch; enables real Checkout setup
 - `STRIPE_PRICE_ID` — optional; defaults to `price_1Ur4BO5zk5EuzKI9FympQ3tg`
 - `STRIPE_WEBHOOK_SECRET` — required to accept `/api/stripe/webhook`
-- `ADMIN_PASSWORD` — required to unlock `/admin`
 - `RESEND_API_KEY` and `RESEND_FROM_EMAIL` — optional welcome email after approval
 - `RESEND_WEBHOOK_SECRET` — optional; verifies `/api/resend/webhook`
 
@@ -31,4 +36,4 @@ npm install
 npm run dev
 ```
 
-Local data is stored in `.pglite/`. Published deployments use Postgres.
+Local data is stored in `.bookclub.db` when no Postgres URL is set. Vercel deployments use Postgres and run schema migrations automatically on cold start.

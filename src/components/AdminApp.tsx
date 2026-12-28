@@ -71,9 +71,11 @@ function statusLabel(status: string) {
 export function AdminApp({
   initialSession,
   initialData,
+  storageWarning,
 }: {
   initialSession: SessionState;
   initialData: ListResponse | null;
+  storageWarning?: string | null;
 }) {
   const [session, setSession] = useState<SessionState>(initialSession);
   const [password, setPassword] = useState("");
@@ -192,6 +194,7 @@ export function AdminApp({
         <strong>{session.label}</strong>
         {session.detail}
       </div>
+      {storageWarning ? <p className="banner">{storageWarning}</p> : null}
       <AdminNav current="applications" />
       <div className="admin-head">
         <div>

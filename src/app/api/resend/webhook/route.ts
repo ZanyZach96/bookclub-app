@@ -2,6 +2,8 @@ import { Resend } from "resend";
 import { isClubInbox, parseMailbox, recordEmailEvent, upsertInboundEmail } from "@/lib/member-mail";
 import { fetchInboundEmail } from "@/lib/resend-sync";
 
+export const runtime = "nodejs";
+
 type ResendEvent = {
   type?: string;
   created_at?: string;

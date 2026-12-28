@@ -2,6 +2,7 @@ import { AdminApp } from "@/components/AdminApp";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { listApplications, summarizeCounts } from "@/lib/applications";
 import { adminPasswordConfigured, readAdminSession } from "@/lib/auth";
+import { storageWarning } from "@/lib/db";
 import { getAppMode, modeDetail, modeLabel } from "@/lib/mode";
 import { stripeCustomerUrl } from "@/lib/stripe";
 import { publicHttpUrl } from "@/lib/validation";
@@ -11,7 +12,14 @@ export const dynamic = "force-dynamic";
 export default async function AdminPage() {
   const authenticated = await readAdminSession();
   const mode = getAppMode();
-  const applications = authenticated ? await listApplications() : [];
+  let applications: Awaited<ReturnType<typeof listApplications>> = [];
+  if (authenticated) {
+    try {
+      applications = await listApplications();
+    } catch {
+      applications = [];
+    }
+  }
   const live = mode === "live";
 
   return (
@@ -26,6 +34,7 @@ export default async function AdminPage() {
             label: modeLabel(mode),
             detail: modeDetail(mode),
           }}
+          storageWarning={storageWarning()}
           initialData={
             authenticated
               ? {

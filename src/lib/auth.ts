@@ -1,27 +1,16 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { sql } from "./db";
 import { isPublished } from "./mode";
 
 const COOKIE = "bookclub_admin";
 const MAX_AGE_SECONDS = 60 * 60 * 12;
 
-async function getSessionSecret(): Promise<string> {
-  const rows = await sql<{ value: string }>(
-    "select value from app_kv where key = $1",
-    ["admin_session_secret"],
+function getSessionSecret(): string {
+  return (
+    process.env.SESSION_SECRET?.trim() ||
+    process.env.ADMIN_PASSWORD?.trim() ||
+    ""
   );
-  if (rows[0]?.value) return rows[0].value;
-  const secret = randomBytes(32).toString("hex");
-  await sql(
-    "insert into app_kv (key, value) values ($1, $2) on conflict (key) do nothing",
-    ["admin_session_secret", secret],
-  );
-  const stored = await sql<{ value: string }>(
-    "select value from app_kv where key = $1",
-    ["admin_session_secret"],
-  );
-  return stored[0]?.value || secret;
 }
 
 function safeEqual(a: string, b: string): boolean {
@@ -48,27 +37,27 @@ export function verifyAdminPassword(candidate: string): boolean {
   return safeEqual(candidate.trim(), expected);
 }
 
-async function sign(payload: string): Promise<string> {
-  const secret = await getSessionSecret();
+function sign(payload: string): string {
+  const secret = getSessionSecret();
   return createHmac("sha256", secret).update(payload).digest("hex");
 }
 
 export async function createAdminSessionCookie(): Promise<string> {
   const expires = Date.now() + MAX_AGE_SECONDS * 1000;
   const payload = `admin.${expires}`;
-  const signature = await sign(payload);
+  const signature = sign(payload);
   return `${payload}.${signature}`;
 }
 
 export async function isValidAdminSession(token: string | undefined): Promise<boolean> {
-  if (!token) return false;
+  if (!token || !getSessionSecret()) return false;
   const parts = token.split(".");
   if (parts.length !== 3) return false;
   const [role, expiresRaw, signature] = parts;
   if (role !== "admin") return false;
   const expires = Number(expiresRaw);
   if (!Number.isFinite(expires) || expires < Date.now()) return false;
-  const expected = await sign(`${role}.${expiresRaw}`);
+  const expected = sign(`${role}.${expiresRaw}`);
   return safeEqual(signature, expected);
 }
 
