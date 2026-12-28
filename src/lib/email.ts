@@ -7,7 +7,7 @@ export async function sendWelcomeEmail(application: Application): Promise<void> 
   if (!apiKey || !from) return;
 
   const resend = new Resend(apiKey);
-  const { error } = await resend.emails.send(
+  const { data, error } = await resend.emails.send(
     {
       from,
       to: [application.email],
@@ -25,6 +25,19 @@ export async function sendWelcomeEmail(application: Application): Promise<void> 
   );
   if (error) {
     console.error("Welcome email failed:", error.message);
+    return;
+  }
+  if (data?.id) {
+    const { upsertMemberEmail } = await import("./member-mail");
+    await upsertMemberEmail({
+      resendEmailId: data.id,
+      recipientEmail: application.email,
+      subject: "Welcome to BookClub",
+      fromEmail: from,
+      status: "sent",
+      sentAt: new Date().toISOString(),
+      lastEvent: "sent",
+    });
   }
 }
 

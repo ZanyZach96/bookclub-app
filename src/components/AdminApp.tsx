@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
+import { AdminNav } from "@/components/AdminNav";
 import { formatProfileList, parseStoredList } from "@/lib/investor-profile";
 
 type Mode = "preview" | "test" | "live";
@@ -191,6 +192,7 @@ export function AdminApp({
         <strong>{session.label}</strong>
         {session.detail}
       </div>
+      <AdminNav current="applications" />
       <div className="admin-head">
         <div>
           <h1 className="display">Applications</h1>
