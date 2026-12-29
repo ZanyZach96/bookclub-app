@@ -26,6 +26,8 @@ export type InboundEmail = {
   text_body: string | null;
   html_body: string | null;
   received_at: string | null;
+  source: string | null;
+  thread_id: string | null;
 };
 
 function asIso(value: unknown): string | null {
@@ -94,6 +96,8 @@ function mapInbound(row: Record<string, unknown>): InboundEmail {
     text_body: row.text_body ? String(row.text_body) : null,
     html_body: row.html_body ? String(row.html_body) : null,
     received_at: asIso(row.received_at),
+    source: row.source ? String(row.source) : null,
+    thread_id: row.thread_id ? String(row.thread_id) : null,
   };
 }
 
@@ -188,17 +192,23 @@ export async function upsertInboundEmail(input: {
   htmlBody?: string | null;
   receivedAt?: string | null;
   rawJson?: string | null;
-}): Promise<void> {
+  source?: "resend" | "gmail";
+  threadId?: string | null;
+}): Promise<"inserted" | "updated" | "skipped"> {
   const fromEmail = normalizeEmail(input.fromEmail);
-  if (!fromEmail || !input.resendEmailId) return;
+  if (!fromEmail || !input.resendEmailId) return "skipped";
+  const existing = await sql<{ resend_email_id: string }>(
+    "select resend_email_id from inbound_emails where resend_email_id = $1",
+    [input.resendEmailId],
+  );
   const textBody =
     input.textBody?.trim() ||
     (input.htmlBody ? stripHtml(input.htmlBody) : null);
   await sql(
     `insert into inbound_emails (
       resend_email_id, from_email, from_name, to_emails, subject, text_body,
-      html_body, received_at, raw_json, updated_at
-    ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9, now())
+      html_body, received_at, raw_json, source, thread_id, updated_at
+    ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11, now())
     on conflict (resend_email_id) do update set
       from_email = excluded.from_email,
       from_name = coalesce(excluded.from_name, inbound_emails.from_name),
@@ -208,6 +218,8 @@ export async function upsertInboundEmail(input: {
       html_body = coalesce(excluded.html_body, inbound_emails.html_body),
       received_at = coalesce(excluded.received_at, inbound_emails.received_at),
       raw_json = coalesce(excluded.raw_json, inbound_emails.raw_json),
+      source = coalesce(excluded.source, inbound_emails.source),
+      thread_id = coalesce(excluded.thread_id, inbound_emails.thread_id),
       updated_at = now()`,
     [
       input.resendEmailId,
@@ -219,8 +231,11 @@ export async function upsertInboundEmail(input: {
       input.htmlBody ?? null,
       input.receivedAt ?? null,
       input.rawJson ?? null,
+      input.source ?? "resend",
+      input.threadId ?? null,
     ],
   );
+  return existing.length > 0 ? "updated" : "inserted";
 }
 
 export async function listMemberEmails(recipientEmail: string): Promise<MemberEmail[]> {
@@ -233,7 +248,7 @@ export async function listMemberEmails(recipientEmail: string): Promise<MemberEm
 
 export async function listInboundFrom(fromEmail: string): Promise<InboundEmail[]> {
   const rows = await sql<Record<string, unknown>>(
-    "select * from inbound_emails where from_email = $1 order by received_at desc nulls last",
+    "select * from inbound_emails where lower(from_email) = $1 order by received_at desc nulls last",
     [normalizeEmail(fromEmail)],
   );
   return rows.map(mapInbound);

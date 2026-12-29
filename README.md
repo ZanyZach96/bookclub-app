@@ -25,9 +25,12 @@ Copy `.env.example` and set:
 - `STRIPE_WEBHOOK_SECRET` — required to accept `/api/stripe/webhook`
 - `RESEND_API_KEY` and `RESEND_FROM_EMAIL` — optional welcome email after approval
 - `RESEND_WEBHOOK_SECRET` — optional; verifies `/api/resend/webhook`
+- `RESEND_REPLY_TO` — optional; defaults to `club@bookend.vc` on outbound Resend mail
+- `INBOUND_SYNC_TOKEN` — shared secret for `POST /api/inbound/ingest`
 
 Webhook endpoint: `/api/stripe/webhook` for `checkout.session.completed`.
 Resend webhook endpoint: `/api/resend/webhook` for delivery, open, and inbound events.
+Gmail ingest endpoint: `/api/inbound/ingest` for replies synced from `club@bookend.vc`.
 
 ## Local development
 

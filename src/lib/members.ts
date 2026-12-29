@@ -271,7 +271,7 @@ export async function listMembers(): Promise<MembersPayload> {
       (email) => email.recipient_email === normalizeEmail(member.email),
     );
     const replies = inbound.filter(
-      (email) => email.from_email === normalizeEmail(member.email),
+      (email) => normalizeEmail(email.from_email) === normalizeEmail(member.email),
     );
     return {
       ...member,
